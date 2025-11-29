@@ -1,0 +1,25 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36717.8 d17.14
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GraphicEditor", "GraphicEditor\GraphicEditor.csproj", "{A611E0B8-42A7-4CE9-B9CA-1A49EB3F7C50}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{A611E0B8-42A7-4CE9-B9CA-1A49EB3F7C50}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A611E0B8-42A7-4CE9-B9CA-1A49EB3F7C50}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A611E0B8-42A7-4CE9-B9CA-1A49EB3F7C50}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A611E0B8-42A7-4CE9-B9CA-1A49EB3F7C50}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {8C19621A-FBEB-428C-AEDD-CC33E480EE09}
+	EndGlobalSection
+EndGlobal

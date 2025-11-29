@@ -1,0 +1,14 @@
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.ide
+*.dotCover
+_ReSharper*/
+*.DotSettings.user
+.vscode/
+*.log
+*.db
+*.vsix

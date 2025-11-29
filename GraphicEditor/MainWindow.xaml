@@ -1,0 +1,225 @@
+﻿<Window x:Class="GraphicEditor.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:GraphicEditor"
+        xmlns:utils="clr-namespace:GraphicEditor.Utilities"
+        xmlns:viewmodels="clr-namespace:GraphicEditor.ViewModels"
+        mc:Ignorable="d"
+        PreviewMouseDown="Window_PreviewMouseDown"
+        Title="Graphic Editor Pro" Height="650" Width="1100">
+
+    <Window.Resources>
+        <Style x:Key="LockButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <utils:BooleanToLockIconConverter x:Key="BooleanToLockIconConverter"/>
+        <utils:BooleanToColorConverter x:Key="BooleanToColorConverter"/>
+
+        <Style x:Key="ColorButtonStyle" TargetType="Button">
+            <Setter Property="Width" Value="20"/>
+            <Setter Property="Height" Value="20"/>
+            <Setter Property="Margin" Value="2"/>
+            <Setter Property="BorderBrush" Value="Gray"/>
+            <Setter Property="BorderThickness" Value="1"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Background="#F0F0F0" BorderBrush="#DDD" BorderThickness="0,0,0,1" Padding="5">
+            <StackPanel Orientation="Horizontal">
+                <Button Content="Новий" Command="{Binding CreateNewCommand}" Width="80" Margin="5"/>
+                <Button Content="Відкрити" Command="{Binding OpenImageCommand}" Width="80" Margin="5"/>
+                <Button Content="Зберегти" Command="{Binding SaveCommand}" CommandParameter="{Binding ElementName=MainCanvas}" Width="80" Margin="5"/>
+
+                <Button Content="↶" Command="{Binding UndoCommand}" Width="40" Margin="5" ToolTip="Undo"/>
+                <Button Content="↷" Command="{Binding RedoCommand}" Width="40" Margin="5" ToolTip="Redo"/>
+            </StackPanel>
+        </Border>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="70"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="250"/>
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Background="#DDDDDD" BorderBrush="Gray" BorderThickness="0,0,1,0">
+                <StackPanel Margin="5">
+                    <Button Command="{Binding SelectToolCommand}" CommandParameter="Pen" 
+                            Width="40" Height="40" Margin="0,5" ToolTip="Ручка">
+                        <TextBlock Text="🖊" FontSize="20"/>
+                    </Button>
+
+                    <Button Command="{Binding SelectToolCommand}" CommandParameter="Brush" 
+                            Width="40" Height="40" Margin="0,5" ToolTip="Пензель">
+                        <TextBlock Text="🖌" FontSize="20"/>
+                    </Button>
+
+                    <Button Command="{Binding SelectToolCommand}" CommandParameter="Eraser" 
+                            Width="40" Height="40" Margin="0,5" ToolTip="Гумка">
+                        <TextBlock Text="🧽" FontSize="20"/>
+                    </Button>
+
+                    <Separator Margin="5,10"/>
+
+                    <TextBlock Text="Товщина" HorizontalAlignment="Center" FontSize="10"/>
+                    <TextBlock Text="{Binding CurrentThickness, StringFormat=N0}" HorizontalAlignment="Center" FontWeight="Bold"/>
+                    <Slider Minimum="1" Maximum="50" Value="{Binding CurrentThickness}" 
+                            Orientation="Vertical" Height="100" Margin="0,5" Width="17"/>
+
+                    <Separator Margin="5,10"/>
+
+                    <TextBlock Text="Колір" HorizontalAlignment="Center" FontSize="10" Margin="0,0,0,5"/>
+
+                    <UniformGrid Columns="2">
+                        <Button Command="{Binding SelectColorCommand}" CommandParameter="Black" Background="Black" Style="{StaticResource ColorButtonStyle}" ToolTip="Чорний"/>
+                        <Button Command="{Binding SelectColorCommand}" CommandParameter="Gray" Background="Gray" Style="{StaticResource ColorButtonStyle}" ToolTip="Сірий"/>
+                        <Button Command="{Binding SelectColorCommand}" CommandParameter="Red" Background="Red" Style="{StaticResource ColorButtonStyle}" ToolTip="Червоний"/>
+                        <Button Command="{Binding SelectColorCommand}" CommandParameter="Orange" Background="Orange" Style="{StaticResource ColorButtonStyle}" ToolTip="Помаранчевий"/>
+                        <Button Command="{Binding SelectColorCommand}" CommandParameter="Yellow" Background="Yellow" Style="{StaticResource ColorButtonStyle}" ToolTip="Жовтий"/>
+                        <Button Command="{Binding SelectColorCommand}" CommandParameter="Green" Background="Green" Style="{StaticResource ColorButtonStyle}" ToolTip="Зелений"/>
+                        <Button Command="{Binding SelectColorCommand}" CommandParameter="Cyan" Background="Cyan" Style="{StaticResource ColorButtonStyle}" ToolTip="Блакитний"/>
+                        <Button Command="{Binding SelectColorCommand}" CommandParameter="Blue" Background="Blue" Style="{StaticResource ColorButtonStyle}" ToolTip="Синій"/>
+                        <Button Command="{Binding SelectColorCommand}" CommandParameter="Purple" Background="Purple" Style="{StaticResource ColorButtonStyle}" ToolTip="Фіолетовий"/>
+                        <Button Command="{Binding SelectColorCommand}" CommandParameter="White" Background="White" Style="{StaticResource ColorButtonStyle}" ToolTip="Білий"/>
+                    </UniformGrid>
+
+                    <Border Width="30" Height="30" Margin="0,10" 
+                            BorderBrush="Gray" BorderThickness="1" CornerRadius="15">
+                        <Border.Background>
+                            <SolidColorBrush Color="{Binding CurrentColor}"/>
+                        </Border.Background>
+                    </Border>
+
+                </StackPanel>
+            </Border>
+
+            <ScrollViewer Grid.Column="1" Background="#FF2D2D2D" 
+                          HorizontalScrollBarVisibility="Auto" 
+                          VerticalScrollBarVisibility="Auto"
+                          Padding="20">
+                <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <Grid.Effect>
+                        <DropShadowEffect Color="Black" BlurRadius="20" ShadowDepth="5" Opacity="0.5"/>
+                    </Grid.Effect>
+                    <Canvas x:Name="MainCanvas" 
+            Width="{Binding CanvasWidth}" 
+            Height="{Binding CanvasHeight}" 
+            Background="White"
+            ClipToBounds="True"
+            Focusable="True"
+            MouseDown="MainCanvas_MouseDown"
+            MouseMove="MainCanvas_MouseMove"
+            MouseUp="MainCanvas_MouseUp"/>
+
+            <Canvas x:Name="TempCanvas" 
+            Width="{Binding CanvasWidth}" 
+            Height="{Binding CanvasHeight}" 
+            Background="Transparent" 
+            IsHitTestVisible="True"/>
+                </Grid>
+            </ScrollViewer> 
+
+            <Grid Grid.Column="2" Background="#F5F5F5">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>  
+                    <RowDefinition Height="Auto"/>  
+                    <RowDefinition Height="Auto"/>  
+                    <RowDefinition Height="Auto"/>  
+                    <RowDefinition Height="Auto"/>  
+                    <RowDefinition Height="*"/>     
+                    <RowDefinition Height="Auto"/>  
+                </Grid.RowDefinitions>
+
+                <TextBlock Grid.Row="0" Text="ФІГУРИ" FontWeight="Bold" Margin="10,10,0,5"/>
+
+                <WrapPanel Grid.Row="1" Margin="10,0,10,20">
+                    <Button Command="{Binding SelectToolCommand}" CommandParameter="Circle" 
+                            Width="40" Height="40" Margin="5" ToolTip="Коло">
+                        <Viewbox>
+                            <Ellipse Width="20" Height="20" Stroke="Black" StrokeThickness="2" Fill="Transparent"/>
+                        </Viewbox>
+                    </Button>
+
+                    <Button Command="{Binding SelectToolCommand}" CommandParameter="Rectangle" 
+                            Width="40" Height="40" Margin="5" ToolTip="Прямокутник">
+                        <Viewbox>
+                            <Rectangle Width="20" Height="20" Stroke="Black" StrokeThickness="2" Fill="Transparent"/>
+                        </Viewbox>
+                    </Button>
+
+                    <Button Command="{Binding SelectToolCommand}" CommandParameter="Triangle" 
+                            Width="40" Height="40" Margin="5" ToolTip="Трикутник">
+                        <Viewbox>
+                            <Polygon Points="10,0 0,20 20,20" Stroke="Black" StrokeThickness="2" Fill="Transparent"/>
+                        </Viewbox>
+                    </Button>
+
+                    <Button Command="{Binding SelectToolCommand}" CommandParameter="Text"
+                            Width="40" Height="40" Margin="5" ToolTip="Текст">
+                        <Viewbox>
+                            <TextBlock Text="T" FontWeight="Bold" FontSize="20"/>
+                        </Viewbox>
+                    </Button>
+                </WrapPanel>
+
+                <TextBlock Grid.Row="2" Text="ЕФЕКТИ" FontWeight="Bold" Margin="10,5,0,5"/>
+
+                <StackPanel Grid.Row="3" Orientation="Horizontal" Margin="10,0,10,10">
+                    <Button Content="Чорно білий" Command="{Binding ApplyGrayscaleToLayerCommand}" Margin="0,0,6,0"/>
+                    <Button Content="Інфрачервоний" Command="{Binding ApplyInfraredToLayerCommand}" Margin="0,0,6,0"/>
+                    <Button Content="Скинути" Command="{Binding ResetLayerEffectsCommand}"/>
+                </StackPanel>
+
+                <TextBlock Grid.Row="4" Text="ШАРИ" FontWeight="Bold" Margin="10,5"/>
+
+                <ListBox Grid.Row="5" 
+                         ItemsSource="{Binding Layers}" 
+                         SelectedItem="{Binding ActiveLayer}"
+                         HorizontalContentAlignment="Stretch"
+                         BorderThickness="0,1,0,0" BorderBrush="#DDD">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Margin="0,2">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+
+                                <CheckBox Grid.Column="0" IsChecked="{Binding IsVisible}" VerticalAlignment="Center" Margin="5,0"/>
+                                <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center" FontWeight="SemiBold"/>
+
+                                <Button Grid.Column="2" 
+                                        Command="{Binding DataContext.ToggleLockCommand, RelativeSource={RelativeSource AncestorType=Window}}" 
+                                        CommandParameter="{Binding}"
+                                        Style="{StaticResource LockButtonStyle}">
+                                    <Button.Content>
+                                        <TextBlock Text="{Binding IsLocked, Converter={StaticResource BooleanToLockIconConverter}}"/>
+                                    </Button.Content>
+                                    <Button.Foreground>
+                                        <SolidColorBrush Color="{Binding IsLocked, Converter={StaticResource BooleanToColorConverter}}"/>
+                                    </Button.Foreground>
+                                </Button>
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+
+                <StackPanel Grid.Row="6" Orientation="Horizontal" HorizontalAlignment="Right" Margin="5">
+                    <Button Content="❌ Видалити" Command="{Binding RemoveLayerCommand}" Margin="5,5" Width="80"/>
+                    <Button Content="➕ Додати" Command="{Binding AddLayerCommand}" Margin="5,5" Width="80"/>
+                </StackPanel>
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>
